@@ -1,25 +1,36 @@
 name: Build Windows EXE
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Checkout source
+      - name: Checkout workflow repository
         uses: actions/checkout@v4
+
+      - name: Checkout Precision-Cursor source
+        uses: actions/checkout@v4
+        with:
+          repository: gauravsoodtech/Precision-Cursor
+          ref: main
+          path: Precision-Cursor
+
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
-      - name: Build solution
+
+      - name: Build Release
         shell: pwsh
-        run: msbuild .\DpiAssistant.sln /m /p:Configuration=Release '/p:Platform=Any CPU'
+        run: |
+          msbuild .\Precision-Cursor\DpiAssistant.sln /m /p:Configuration=Release '/p:Platform=Any CPU'
+
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
           name: DpiAssistant-Windows
-          path: src/DpiAssistant/bin/Release/DpiAssistant.exe
+          path: Precision-Cursor/src/DpiAssistant/bin/Release/DpiAssistant.exe
           if-no-files-found: error
           retention-days: 14
